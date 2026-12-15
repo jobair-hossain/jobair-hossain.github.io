@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://jobair-hossain.github.io/sitemap.xml
