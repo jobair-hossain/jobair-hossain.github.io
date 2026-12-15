@@ -113,7 +113,7 @@ def footer():
   <div class="wrap footer-grid">
     <div class="footer-brand">
       <div class="footer-id"><img class="footer-logo" src="/images/logo.svg" alt="" width="52" height="52"><p class="footer-name">Md Jobair Hossain Faruk, Ph.D.</p></div>
-      <p>Tenure-Track Assistant Professor<br>Department of Computer Science and Engineering<br>University of Central Arkansas, Conway, Arkansas, USA</p>
+      <p><strong class="footer-role">Tenure-Track Assistant Professor</strong><br>Department of Computer Science and Engineering<br>University of Central Arkansas, Conway, Arkansas, USA</p>
       <p><a href="mailto:mhossainfaruk@uca.edu">{icon('mail')}mhossainfaruk@uca.edu</a></p>
     </div>
     <div>
@@ -125,7 +125,7 @@ def footer():
       <ul class="footer-links">
         <li><a href="https://jobair-hossain.github.io/Q-Shield-Lab/" target="_blank" rel="noopener">Q-SHIELD Lab</a></li>
         <li><a href="https://jobair-hossain.github.io/QAI-Innovators-Lab/" target="_blank" rel="noopener">Quantum-AI Innovators Lab</a></li>
-        <li><a href="https://qryptence.com" target="_blank" rel="noopener">Qryptence</a></li>
+        <li><a href="https://qryptence.com" target="_blank" rel="noopener">Qryptence AI</a></li>
       </ul>
       <p class="footer-head">Profiles</p>
       <ul class="footer-icons">
@@ -182,10 +182,10 @@ def head(title, desc, url, key):
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Michroma&family=Exo+2:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="/assets/css/site.css">
+<link rel="stylesheet" href="/assets/css/site.css?v=20261215">
 <script>(function(){{var d=document.documentElement;d.classList.add('js');try{{var t=localStorage.getItem('theme');if(t)d.dataset.theme=t;{FONT_INIT}}}catch(e){{}}}})();</script>
-<script src="/assets/js/site.js" defer></script>
-<script src="/assets/js/quantum-field.js" defer></script>
+<script src="/assets/js/site.js?v=20261215" defer></script>
+<script src="/assets/js/quantum-field.js?v=20261215" defer></script>
 {QLAB if key == 'research' else ''}
 {ld}
 </head>'''
@@ -207,7 +207,7 @@ def page_hero(title, eyebrow, intro, toc, lab=False):
   </div>
 </section>'''
 
-QLAB = '<script src="/assets/js/quantum-lab.js" defer></script>'
+QLAB = '<script src="/assets/js/quantum-lab.js?v=20261215" defer></script>'
 HINT = '<p class="qhint" aria-hidden="true">Hover to measure &middot; click to send a quantum wave</p>'
 
 # Visitor font choice: default Michroma + Exo 2; the others load only when chosen.

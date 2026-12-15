@@ -1,7 +1,7 @@
 /* Quantum lifecycle on the Research page banner: a small, physically honest demonstration.
  *
  * Five stations joined by an optical fibre, in the order a real experiment runs:
- *   1 Photon        single-photon source; the photon is the "flying qubit".
+ *   1 Qubit         qubit source: each qubit is prepared in |0> and sent as a photon ("flying qubit").
  *   2 Superposition a qubit on the Bloch sphere; H|0> = |+>, then Larmor precession.
  *                   P(0) = cos^2(theta/2) is shown live. Clicking applies H again (H.H = I).
  *   3 Entanglement  CNOT makes the Bell state |Phi+> = (|00> + |11>)/sqrt2. Each qubit on
@@ -20,9 +20,9 @@
   var GOLD = '240,201,107', VIO = '196,170,255', PALE = '255,246,226';
 
   var INFO = [
-    { title: 'Photon', eq: 'E = ħω',
-      text: 'A single photon, one quantum of light, is the “flying qubit” that carries quantum information through optical fibre.',
-      act: 'Click to emit a photon.' },
+    { title: 'Qubit', eq: '|ψ⟩ = α|0⟩ + β|1⟩',
+      text: 'The basic unit of quantum information: a blend of |0⟩ and |1⟩ with |α|² + |β|² = 1. Photons, ions, and superconducting circuits can all be qubits; here each starts in |0⟩ and travels as a photon (a “flying qubit”).',
+      act: 'Click to send a qubit.' },
     { title: 'Superposition', eq: 'H|0⟩ = (|0⟩ + |1⟩)/√2',
       text: 'A Hadamard gate turns |0⟩ into an equal superposition of |0⟩ and |1⟩. Until it is measured, each outcome has probability ½, while the phase keeps precessing.',
       act: 'Click to apply H (applying it twice returns |0⟩).' },
@@ -76,13 +76,24 @@
       if (i < 0) { tip.classList.remove('show'); return; }
       var inf = INFO[i], s = S[i];
       tip.innerHTML = '<b>' + inf.title + '</b><code>' + inf.eq + '</code><span>' + inf.text + '</span><em>' + inf.act + '</em>';
-      var tw = Math.min(270, W - 24), th = tip.offsetHeight || 150, r = R0 * scale;
-      var x = Math.max(12, Math.min(W - tw - 12, s.x - tw / 2));
-      var y = s.y + r + 14;
-      if (y + th > H - 8) y = s.y - r - 14 - th;
-      if (y < 8) { y = Math.max(8, s.y - th / 2); x = s.x - r - 14 - tw; if (x < 12) x = s.x + r + 14; }
-      y = Math.max(8, Math.min(H - th - 8, y));            // always inside the banner
-      tip.style.width = tw + 'px'; tip.style.left = x + 'px'; tip.style.top = y + 'px';
+      var r = R0 * scale, x, y, th;
+      if (mode === 'band') {
+        // phones and tablets: a wide card above the row of stations, centred on screen
+        var tw = Math.min(380, W - 24);
+        tip.style.width = tw + 'px'; th = tip.offsetHeight || 150;
+        x = (W - tw) / 2;
+        y = Math.min(...S.map(function (p) { return p.y; })) - r - 10 - th;
+      } else {
+        var tw = Math.min(270, W - 24);
+        tip.style.width = tw + 'px'; th = tip.offsetHeight || 150;
+        x = Math.max(12, Math.min(W - tw - 12, s.x - tw / 2));
+        y = s.y + r + 14;
+        if (y + th > H - 8) y = s.y - r - 14 - th;
+        if (y < 8) { y = Math.max(8, s.y - th / 2); x = s.x - r - 14 - tw; if (x < 12) x = s.x + r + 14; }
+      }
+      x = Math.max(8, Math.min(W - tw - 8, x));             // always on screen
+      y = Math.max(8, Math.min(H - th - 8, y));             // always inside the banner
+      tip.style.left = x + 'px'; tip.style.top = y + 'px';
       tip.classList.add('show');
       if (hint) hint.classList.add('gone');
     }
@@ -113,10 +124,12 @@
       S = []; segs = [];
       var i;
       // the banner text ends here; the stations use the space to its right
-      var wrap = host.querySelector('.wrap'), tr = 0;
+      var wrap = host.querySelector('.wrap'), tr = 0, tb = 0;
       if (wrap) Array.prototype.forEach.call(wrap.children, function (el) {
         var rg = document.createRange(); rg.selectNodeContents(el);
-        tr = Math.max(tr, rg.getBoundingClientRect().right - r.left);
+        var box = rg.getBoundingClientRect();
+        tr = Math.max(tr, box.right - r.left);
+        tb = Math.max(tb, box.bottom - r.top);
       });
       var x0 = Math.max(tr + 80, W * 0.3), x1 = W - 40, free = x1 - x0;
       if (free >= 460) {
@@ -127,7 +140,9 @@
       } else {
         mode = 'band';                                  // narrow screens: a compact row along the bottom
         scale = Math.max(0.6, Math.min(0.8, W / 900));
-        var m = 34, g = (W - 2 * m) / 4, by = H - 52 * scale - 8;
+        var m = 34, g = (W - 2 * m) / 4;
+        // centred in the space between the banner text and the bottom edge, never lower than before
+        var by = Math.min(H - 52 * scale - 8, tb + (H - tb) * 0.5 + 4);
         for (i = 0; i < 5; i++) S.push({ x: m + g * i, y: by + (i % 2 ? 8 : -8) * scale, up: false });
       }
       for (i = 0; i < 4; i++) segs.push(measure(bezier(S[i], S[i + 1])));
@@ -278,7 +293,7 @@
         if (p.kind === 'pair') { packet(p.seg, p.f, -4, 0.95); packet(p.seg, p.f, 4, 0.7); } else packet(p.seg, p.f, 0, 0.95);
       }
 
-      // 1 photon source
+      // 1 qubit source
       var s = S[0];
       station(0, st.src);
       circle(s.x, s.y, 3.5 * scale + 1); ctx.fillStyle = rgba(GOLD, 0.7 + 0.3 * st.src); ctx.fill();

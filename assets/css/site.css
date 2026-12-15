@@ -156,7 +156,7 @@ ul,ol{padding-left:1.25em}
 @media (max-width:1180px){
   .brand-text small{display:none}
 }
-@media (max-width:1060px){
+@media (max-width:1240px){
   .menu-btn{display:inline-grid}
   .main-nav{position:fixed;inset:var(--header-h) 0 auto 0;margin:0;background:var(--surface);border-bottom:1px solid var(--line);
     box-shadow:var(--shadow-lg);padding:10px 16px 18px;transform:translateY(-8px);opacity:0;visibility:hidden;transition:.2s}
@@ -165,7 +165,7 @@ ul,ol{padding-left:1.25em}
   .main-nav a{padding:12px 14px;font-size:1rem}
   .header-actions{margin-left:auto}
 }
-@media (max-width:1060px){.brand{flex:1 1 auto;min-width:0}.header-actions{flex:none}}
+@media (max-width:1240px){.brand{flex:1 1 auto;min-width:0}.header-actions{flex:none}}
 @media (max-width:560px){.brand-text b{font-size:.64rem;letter-spacing:.02em;line-height:1.35}.cv-btn{display:none}.header-row{gap:12px}}
 
 /* ---------------------------------------------------------------- hero */
@@ -616,7 +616,7 @@ ul,ol{padding-left:1.25em}
   .hero-text{container-type:inline-size}
   .hero h1{white-space:nowrap;font-size:min(2.35rem,calc(100cqi / var(--name-ratio)))}
 }
-@media (min-width:1061px) and (max-width:1460px){
+@media (min-width:1241px) and (max-width:1460px){
   .main-nav a{padding:8px 8px;font-size:.86rem}
   .header-row{gap:14px}
   .brand{min-width:0;flex:0 1 auto}
@@ -748,7 +748,7 @@ ul,ol{padding-left:1.25em}
 /* Menu: Q-SHIELD Lab link */
 .main-nav a.nav-lab{color:var(--accent);font-weight:600;border:1px solid rgba(217,172,63,.45);margin-left:6px}
 .main-nav a.nav-lab:hover{background:var(--accent-soft);color:var(--accent)}
-@media (max-width:1180px){.main-nav a.nav-lab{margin:6px 0 0}}
+@media (max-width:1240px){.main-nav a.nav-lab{margin:6px 0 0}}
 
 /* Home banner: keep the name where it sat before the department line was removed */
 @media (min-width:901px){.hero-text{padding-top:51px}}
@@ -769,3 +769,30 @@ ul,ol{padding-left:1.25em}
 .mono.mono-logo{width:46px;height:46px;margin:0;border-radius:12px;filter:none;box-shadow:0 4px 14px rgba(55,32,80,.28)}
 .brand:hover .mono.mono-logo{transform:rotate(-6deg) scale(1.05);box-shadow:0 0 0 4px rgba(240,201,107,.2),0 6px 18px rgba(55,32,80,.3)}
 .footer-logo{width:52px;height:52px;margin:0;border-radius:13px;box-shadow:0 0 0 1px rgba(240,201,107,.2)}
+
+/* Footer: title in bold */
+.footer-role{font-weight:700;color:#fff}
+
+/* Quantum Lifecycle on phones: a compact card above the stations */
+[data-qmode="band"] .qtip{padding:10px 12px;font-size:.8rem;line-height:1.45}
+[data-qmode="band"] .qtip code{margin:1px 0 4px}
+[data-qmode="band"] .qtip em{margin-top:4px;font-size:.74rem}
+
+/* Desktop menu: wider active tab with an underline, matching the Q-SHIELD Lab menu */
+@media (min-width:1241px){
+  .main-nav a:not(.nav-lab){position:relative;padding-top:11px;padding-bottom:11px;color:var(--muted)}
+  .main-nav a:not(.nav-lab)::after{content:"";position:absolute;left:var(--tab-x,15px);right:var(--tab-x,15px);bottom:5px;height:2px;border-radius:2px;
+    background:linear-gradient(90deg,var(--brand),var(--gold-2));transform:scaleX(0);transition:transform .18s ease}
+  .main-nav a:not(.nav-lab):hover{background:none;color:var(--ink)}
+  .main-nav a:not(.nav-lab):hover::after,.main-nav a[aria-current="page"]::after{transform:scaleX(1)}
+  .main-nav a[aria-current="page"]{color:var(--brand);background:var(--brand-soft)}
+}
+/* wide screens: the lab's exact tab size */
+@media (min-width:1461px){
+  .main-nav a:not(.nav-lab){padding-left:15px;padding-right:15px;font-size:.875rem;font-weight:600}
+}
+/* laptops: as wide as the header allows */
+@media (min-width:1241px) and (max-width:1460px){
+  .main-nav a:not(.nav-lab){--tab-x:11px;padding-left:11px;padding-right:11px}
+}
+@media (max-width:374px){[data-qmode="band"] .qtip{padding:9px 11px;font-size:.76rem;line-height:1.4}}
