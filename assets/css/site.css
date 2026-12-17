@@ -796,3 +796,4 @@ ul,ol{padding-left:1.25em}
   .main-nav a:not(.nav-lab){--tab-x:11px;padding-left:11px;padding-right:11px}
 }
 @media (max-width:374px){[data-qmode="band"] .qtip{padding:9px 11px;font-size:.76rem;line-height:1.4}}
+@media (min-width:1241px){.brand-text{display:none}}
