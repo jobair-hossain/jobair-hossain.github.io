@@ -334,5 +334,5 @@ for p in ['/cv/', '/resume/', '/resume.html']:
 # sitemap + robots
 urls = ''.join(f'<url><loc>{SITE}{u}</loc><lastmod>{datetime.date.today()}</lastmod></url>' for _, u, *__ in PAGES)
 write('/sitemap.xml', f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>\n')
-write('/robots.txt', f'User-agent: *\nAllow: /\nSitemap: {SITE}/sitemap.xml\n')
+write('/robots.txt', f'User-agent: *\nAllow: /\nSitemap: {SITE}/sitemap.xml\nSitemap: {SITE}/Q-Shield-Lab/sitemap.xml\nSitemap: {SITE}/QAI-Innovators-Lab/sitemap.xml\n')
 print('built', len(PAGES), 'pages')

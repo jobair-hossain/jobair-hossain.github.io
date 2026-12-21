@@ -1,3 +1,5 @@
 User-agent: *
 Allow: /
 Sitemap: https://jobair-hossain.github.io/sitemap.xml
+Sitemap: https://jobair-hossain.github.io/Q-Shield-Lab/sitemap.xml
+Sitemap: https://jobair-hossain.github.io/QAI-Innovators-Lab/sitemap.xml
