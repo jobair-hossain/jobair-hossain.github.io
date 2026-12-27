@@ -37,6 +37,12 @@
       act: 'Move your pointer near it: your pointer is the magnetic field.' }
   ];
 
+  // Translated pages supply their own wording (src/i18n); the equations stay the same.
+  if (window.SITE_I18N && SITE_I18N.lab) INFO.forEach(function (inf, i) {
+    var t = SITE_I18N.lab[i]; inf.title = t[0]; inf.text = t[1]; inf.act = t[2];
+  });
+  var PLAIN = /^(bn|hi|ar|zh)/.test(document.documentElement.lang);
+
   function Lab(host) {
     var cv = host.querySelector('canvas.qlab');
     if (!cv || !cv.getContext) return;
@@ -249,7 +255,7 @@
       var y = below ? s.y + r + 16 : s.y - r - 20;
       ctx.textAlign = 'center';
       ctx.font = '600 ' + Math.round(10.5 * Math.max(scale, 0.9)) + 'px "Exo 2", system-ui, sans-serif';
-      if ('letterSpacing' in ctx) ctx.letterSpacing = '1.5px';
+      if ('letterSpacing' in ctx) ctx.letterSpacing = PLAIN ? '0px' : '1.5px';
       ctx.fillStyle = rgba(GOLD, 0.92); ctx.fillText(INFO[i].title.toUpperCase(), s.x, y);
       if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
       ctx.font = '500 ' + Math.round(11.5 * Math.max(scale, 0.9)) + 'px "Cambria Math", "STIX Two Math", "Times New Roman", serif';

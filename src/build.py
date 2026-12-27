@@ -4,9 +4,13 @@
 Usage:  python3 src/build.py
 Edit page text in src/content/pages.json (HTML strings), then rebuild.
 Shared header, navigation, footer and icons live in this file.
+Translations live in src/i18n/lang/*.json; the language folders (/bn/, /zh/ ...) are generated.
+Requires: pip install beautifulsoup4
 """
 import json, os, re, sys, datetime, html
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'i18n'))
+import translate
 from qicons import tile, SPRITE_TO_ART, SECTION_ART
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -83,7 +87,7 @@ def nav(active):
     items.append('<li><a class="nav-lab" href="https://jobair-hossain.github.io/Q-Shield-Lab/" target="_blank" rel="noopener">Q-SHIELD Lab</a></li>')
     return ''.join(items)
 
-def header(active):
+def header(active, url):
     return f'''<header class="site-header" data-header>
   <div class="wrap header-row">
     <a class="brand" href="/" aria-label="Md Jobair Hossain Faruk, home">
@@ -94,6 +98,7 @@ def header(active):
       <ul>{nav(active)}</ul>
     </nav>
     <div class="header-actions">
+      {translate.menu('en', url, 'Language')}
       <div class="font-wrap">
         <button class="icon-btn" type="button" data-font-toggle aria-haspopup="true" aria-expanded="false" aria-controls="font-menu" aria-label="Choose a font style">{icon('type')}</button>
         <div class="font-menu" id="font-menu" role="menu" aria-label="Font style">
@@ -169,6 +174,7 @@ def head(title, desc, url, key):
 <title>{full}</title>
 <meta name="description" content="{desc}">
 <link rel="canonical" href="{SITE}{url}">
+{translate.alternates(url)}
 <meta property="og:type" content="{'profile' if key == 'home' else 'website'}">
 <meta property="og:title" content="{full}">
 <meta property="og:description" content="{desc}">
@@ -182,10 +188,10 @@ def head(title, desc, url, key):
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Michroma&family=Exo+2:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="/assets/css/site.css?v=20261217">
+<link rel="stylesheet" href="/assets/css/site.css?v=20261227">
 <script>(function(){{var d=document.documentElement;d.classList.add('js');try{{var t=localStorage.getItem('theme');if(t)d.dataset.theme=t;{FONT_INIT}}}catch(e){{}}}})();</script>
-<script src="/assets/js/site.js?v=20261215" defer></script>
-<script src="/assets/js/quantum-field.js?v=20261215" defer></script>
+<script src="/assets/js/site.js?v=20261227" defer></script>
+<script src="/assets/js/quantum-field.js?v=20261227" defer></script>
 {QLAB if key == 'research' else ''}
 {ld}
 </head>'''
@@ -207,7 +213,7 @@ def page_hero(title, eyebrow, intro, toc, lab=False):
   </div>
 </section>'''
 
-QLAB = '<script src="/assets/js/quantum-lab.js?v=20261215" defer></script>'
+QLAB = '<script src="/assets/js/quantum-lab.js?v=20261227" defer></script>'
 HINT = '<p class="qhint" aria-hidden="true">Hover to measure &middot; click to send a quantum wave</p>'
 
 # Visitor font choice: default Michroma + Exo 2; the others load only when chosen.
@@ -295,7 +301,7 @@ def render(key, url, label, title, eyebrow, desc):
 <body id="top" class="pg-{key}">
 {SPRITE}
 <a class="skip" href="#main">Skip to content</a>
-{header(key)}
+{header(key, url)}
 <main id="main">
 {main}
 </main>
@@ -332,7 +338,7 @@ for p in ['/cv/', '/resume/', '/resume.html']:
     write(p, redir)
 
 # sitemap + robots
-urls = ''.join(f'<url><loc>{SITE}{u}</loc><lastmod>{datetime.date.today()}</lastmod></url>' for _, u, *__ in PAGES)
-write('/sitemap.xml', f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>\n')
+translate.build(ROOT, [p[1] for p in PAGES])
+write('/sitemap.xml', translate.sitemap([p[1] for p in PAGES]))
 write('/robots.txt', f'User-agent: *\nAllow: /\nSitemap: {SITE}/sitemap.xml\nSitemap: {SITE}/Q-Shield-Lab/sitemap.xml\nSitemap: {SITE}/QAI-Innovators-Lab/sitemap.xml\n')
 print('built', len(PAGES), 'pages')

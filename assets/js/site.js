@@ -1,5 +1,6 @@
 (function () {
   var root = document.documentElement;
+  var T = window.SITE_I18N || {};
 
   // Theme toggle (remembers the visitor's choice; otherwise follows the system)
   function current() {
@@ -24,11 +25,11 @@
     // Mobile menu
     var menuBtn = document.querySelector('[data-menu-toggle]');
     if (menuBtn) {
-      var close = function () { document.body.classList.remove('nav-open'); menuBtn.setAttribute('aria-expanded', 'false'); menuBtn.setAttribute('aria-label', 'Open menu'); };
+      var close = function () { document.body.classList.remove('nav-open'); menuBtn.setAttribute('aria-expanded', 'false'); menuBtn.setAttribute('aria-label', T.openMenu || 'Open menu'); };
       menuBtn.addEventListener('click', function () {
         var open = document.body.classList.toggle('nav-open');
         menuBtn.setAttribute('aria-expanded', String(open));
-        menuBtn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+        menuBtn.setAttribute('aria-label', open ? (T.closeMenu || 'Close menu') : (T.openMenu || 'Open menu'));
       });
       document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
       document.querySelectorAll('#main-nav a').forEach(function (a) { a.addEventListener('click', close); });
@@ -43,7 +44,7 @@
       newsBtn.addEventListener('click', function () {
         var collapsed = news.hasAttribute('data-collapsed');
         if (collapsed) news.removeAttribute('data-collapsed'); else news.setAttribute('data-collapsed', '');
-        newsBtn.textContent = collapsed ? 'Show fewer' : label;
+        newsBtn.textContent = collapsed ? (T.fewer || 'Show fewer') : label;
         newsBtn.setAttribute('aria-expanded', String(collapsed));
         if (!collapsed) news.scrollIntoView({ block: 'start' });
       });
@@ -91,6 +92,17 @@
       }, { rootMargin: '0px 0px -8% 0px' });
       tiles.forEach(function (t) { tio.observe(t); });
     } else { tiles.forEach(function (t) { t.classList.add('in'); }); }
+
+    // Language menu: keeps the section the visitor is reading, closes on outside click or Escape
+    var lang = document.querySelector('.lang');
+    if (lang) {
+      lang.addEventListener('click', function (e) {
+        var a = e.target.closest('.lang-menu a');
+        if (a) a.href = a.getAttribute('href').split('#')[0] + location.hash;
+      });
+      document.addEventListener('click', function (e) { if (!e.target.closest('.lang')) lang.open = false; });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && lang.open) { lang.open = false; lang.querySelector('summary').focus(); } });
+    }
 
     // Font style menu (remembered per visitor)
     var fBtn = document.querySelector('[data-font-toggle]'), fMenu = document.getElementById('font-menu');
