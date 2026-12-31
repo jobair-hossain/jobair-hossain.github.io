@@ -188,9 +188,10 @@ def head(title, desc, url, key):
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Michroma&family=Exo+2:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="/assets/css/site.css?v=20261227">
+<link rel="stylesheet" href="/assets/css/site.css?v=20261230">
 <script>(function(){{var d=document.documentElement;d.classList.add('js');try{{var t=localStorage.getItem('theme');if(t)d.dataset.theme=t;{FONT_INIT}}}catch(e){{}}}})();</script>
 <script src="/assets/js/site.js?v=20261227" defer></script>
+<script src="/assets/js/visits.js?v=20261230" data-ns="jobair-hossain-faculty-site" data-repo="jobair-hossain.github.io" data-since="2026-12-30" defer></script>
 <script src="/assets/js/quantum-field.js?v=20261227" defer></script>
 {QLAB if key == 'research' else ''}
 {ld}
