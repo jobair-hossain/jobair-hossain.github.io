@@ -214,7 +214,7 @@ def page_hero(title, eyebrow, intro, toc, lab=False):
   </div>
 </section>'''
 
-QLAB = '<script src="/assets/js/quantum-lab.js?v=20261227" defer></script>'
+QLAB = '<script src="/assets/js/quantum-lab.js?v=20261231" defer></script>'
 HINT = '<p class="qhint" aria-hidden="true">Hover to measure &middot; click to send a quantum wave</p>'
 
 # Visitor font choice: default Michroma + Exo 2; the others load only when chosen.

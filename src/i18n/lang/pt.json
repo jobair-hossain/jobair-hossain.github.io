@@ -384,7 +384,7 @@
  "@lab": [
   [
    "O qubit",
-   "A unidade básica da informação quântica: uma combinação de |0⟩ e |1⟩ com |α|² + |β|² = 1. Fótons, íons e circuitos supercondutores podem ser qubits; aqui cada um começa em |0⟩ e viaja como fóton (um “qubit voador”).",
+   "A unidade básica da informação quântica: uma combinação de |0⟩ e |1⟩ com |α|² + |β|² = 1. Fótons, íons e circuitos supercondutores podem ser qubits. Cada execução começa aqui: os qubits são reiniciados em |0⟩ e a entrada clássica é carregada no circuito como uma fase φ.",
    "Clique para enviar um qubit."
   ],
   [
@@ -394,18 +394,23 @@
   ],
   [
    "Emaranhamento",
-   "Uma porta CNOT liga dois qubits em um estado de Bell. Nenhum tem estado próprio, por isso aparecem difusos aqui, mas seus resultados são perfeitamente correlacionados.",
+   "Uma porta CNOT liga dois qubits em um estado de Bell. Nenhum tem estado próprio, por isso aparecem difusos aqui, mas seus resultados são perfeitamente correlacionados. Circuitos quânticos reais repetem a superposição e o emaranhamento em muitas camadas.",
    "Clique para enviar um novo par."
   ],
   [
-   "Medição",
-   "A medição transforma o par em um bit aleatório (regra de Born), e os dois lados sempre concordam. Essa aleatoriedade compartilhada é uma chave secreta: a ideia da QKD baseada em emaranhamento.",
-   "Veja as duas chaves crescerem idênticas."
+   "Interferência",
+   "O circuito volta a unir os dois ramos, |00⟩ e |11⟩. Conforme a fase φ, suas amplitudes se somam para uma resposta e se cancelam para a outra. Algoritmos quânticos são projetados para que as respostas certas se reforcem.",
+   "Clique para carregar uma nova entrada (um novo φ)."
   ],
   [
-   "Sensoriamento",
-   "Um sensor quântico transforma um campo minúsculo em um deslocamento de fase φ, que altera o sinal de interferência. Medir muitos fótons permite estimar o campo.",
-   "Aproxime o ponteiro: ele é o campo magnético."
+   "Medição",
+   "A medição colapsa o estado quântico em bits comuns, 0 ou 1, com probabilidades dadas pela regra de Born. Uma execução dá um único resultado aleatório, por isso o circuito é repetido; cada pulso aqui representa 20 execuções (“shots”).",
+   "Clique para fazer mais 20 execuções."
+  ],
+  [
+   "Inferência",
+   "Um computador clássico transforma as contagens em uma resposta. A proporção de zeros estima P(0), e o resultado mais frequente é o rótulo previsto ŷ. Mais execuções tornam a resposta mais segura; “?” significa que ainda não dá para decidir.",
+   "Veja a previsão se estabilizar conforme as execuções se somam."
   ]
  ]
 }

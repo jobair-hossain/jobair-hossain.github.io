@@ -1,16 +1,17 @@
 /* Quantum lifecycle on the Research page banner: a small, physically honest demonstration.
  *
- * Five stations joined by an optical fibre, in the order a real experiment runs:
- *   1 Qubit         qubit source: each qubit is prepared in |0> and sent as a photon ("flying qubit").
- *   2 Superposition a qubit on the Bloch sphere; H|0> = |+>, then Larmor precession.
+ * Six stations in the order a quantum machine-learning circuit runs. All numbers shown are simulated live:
+ *   1 Qubit         qubits are reset to |0>; the classical input is loaded into the circuit as a phase phi.
+ *   2 Superposition a qubit on the Bloch sphere; H|0> = |+>, then precession.
  *                   P(0) = cos^2(theta/2) is shown live. Clicking applies H again (H.H = I).
- *   3 Entanglement  CNOT makes the Bell state |Phi+> = (|00> + |11>)/sqrt2. Each qubit on
- *                   its own is maximally mixed, so it is drawn as a blur with no arrow.
- *   4 Measurement   Born rule: a random bit, identical on both sides of the pair, so the two
- *                   ends build the same random key (entanglement-based QKD, E91).
- *   5 Sensing       Ramsey / Mach-Zehnder interferometer: a field B gives phase phi and the
- *                   detector fires with P0 = cos^2(phi/2). The visitor's pointer is the field.
- * Photons travel the fibre as wave packets. Pauses off-screen; one still frame for
+ *   3 Entanglement  CNOT makes (|00> + e^(i phi)|11>)/sqrt2. Each qubit on its own is maximally
+ *                   mixed, so it is drawn as a blur with no arrow. The arrow back to station 2 marks
+ *                   the repeated layers of a real circuit (this demonstration runs one layer).
+ *   4 Interference  CNOT then H recombines the two branches: P(0) = cos^2(phi/2).
+ *   5 Measurement   Born rule: each run ("shot") gives one random bit. One pulse = 20 shots.
+ *   6 Inference     classical post-processing: n0/N estimates P(0) and the majority is the predicted
+ *                   label. It stays "?" while |n0/N - 1/2| is below 1/sqrt(N), about 95% confidence.
+ * Qubits travel the fibre as wave packets; after measurement only classical bits (0 and 1) travel. Pauses off-screen; one still frame for
  * visitors who prefer reduced motion.
  */
 (function () {
@@ -21,20 +22,23 @@
 
   var INFO = [
     { title: 'Qubit', eq: '|ψ⟩ = α|0⟩ + β|1⟩',
-      text: 'The basic unit of quantum information: a blend of |0⟩ and |1⟩ with |α|² + |β|² = 1. Photons, ions, and superconducting circuits can all be qubits; here each starts in |0⟩ and travels as a photon (a “flying qubit”).',
+      text: 'The basic unit of quantum information: a blend of |0⟩ and |1⟩ with |α|² + |β|² = 1. Photons, ions, and superconducting circuits can all be qubits. Every run starts here: the qubits are reset to |0⟩, and the classical input is loaded into the circuit as a phase φ.',
       act: 'Click to send a qubit.' },
     { title: 'Superposition', eq: 'H|0⟩ = (|0⟩ + |1⟩)/√2',
       text: 'A Hadamard gate turns |0⟩ into an equal superposition of |0⟩ and |1⟩. Until it is measured, each outcome has probability ½, while the phase keeps precessing.',
       act: 'Click to apply H (applying it twice returns |0⟩).' },
-    { title: 'Entanglement', eq: '|Φ⁺⟩ = (|00⟩ + |11⟩)/√2',
-      text: 'A CNOT gate links two qubits into a Bell state. Neither qubit has a state of its own, shown here as a blur, yet their results are perfectly correlated.',
+    { title: 'Entanglement', eq: '|ψ⟩ = (|00⟩ + eⁱᵠ|11⟩)/√2',
+      text: 'A CNOT gate links two qubits into a Bell state. Neither qubit has a state of its own, shown here as a blur, yet their results are perfectly correlated. Real quantum circuits repeat superposition and entanglement in many layers.',
       act: 'Click to send a new pair.' },
+    { title: 'Interference', eq: 'P(0) = cos²(φ/2)',
+      text: 'The circuit brings the two branches, |00⟩ and |11⟩, back together. Depending on the phase φ, their amplitudes add for one answer and cancel for the other. Quantum algorithms are designed so that the right answers add up.',
+      act: 'Click to load a new input (a new φ).' },
     { title: 'Measurement', eq: 'P(x) = |⟨x|ψ⟩|²',
-      text: 'Measurement collapses the pair to a random bit (the Born rule), and both sides always agree. That shared randomness is a secret key, the idea behind entanglement-based QKD.',
-      act: 'Watch the two keys grow identically.' },
-    { title: 'Sensing', eq: 'P₀ = cos²(φ/2),  φ = γBt',
-      text: 'A quantum sensor turns a tiny field into a phase shift φ, which changes the interference signal. Measuring many photons estimates the field.',
-      act: 'Move your pointer near it: your pointer is the magnetic field.' }
+      text: 'Measurement collapses the quantum state to ordinary bits, 0 or 1, with probabilities given by the Born rule. One run gives one random result, so the circuit is repeated; each pulse here stands for 20 runs (“shots”).',
+      act: 'Click to run 20 more shots.' },
+    { title: 'Inference', eq: 'p₀ ≈ n₀/N,  ŷ = argmax(n₀, n₁)',
+      text: 'A classical computer turns the counts into an answer. The share of 0s estimates P(0), and the more frequent result becomes the predicted label ŷ. More shots make the answer more certain; “?” means it is still too close to call.',
+      act: 'Watch the prediction settle as shots add up.' }
   ];
 
   // Translated pages supply their own wording (src/i18n); the equations stay the same.
@@ -50,14 +54,15 @@
     var hint = null;
     var W = 0, H = 0, mode = 'row', S = [], segs = [], scale = 1, R0 = 28;
     var photons = [], events = [], clock = 0, nextAuto = 0.6, running = false, inView = true, last = 0;
-    var P = { x: 0, y: 0, on: false };
+    var SHOTS = 20, INPUTS = [0.8, 2.3, 1.15, 2.7, 0.5, 1.95];   // phases of the example inputs
     var hover = -1;
     var st = {
       src: 0,
       q: { th: 0, thT: 0, ph: 0 },
-      ent: { s: 'idle', glow: 0, out: 0 },
-      meas: { flash: 0, out: null, key: '', n: 0 },
-      sen: { phi: 0.5, flash: 0, out: null, n0: 0, n1: 0 }
+      ent: { s: 'idle', glow: 0 },
+      int: { phi: INPUTS[0], glow: 0 },
+      meas: { flash: 0, out: null, bits: '' },
+      inf: { run: 0, n0: 0, n1: 0, flash: 0 }
     };
 
     // ------------------------------------------------------------ DOM: buttons + tooltip
@@ -85,7 +90,7 @@
       var r = R0 * scale, x, y, th;
       if (mode === 'band') {
         // phones and tablets: a wide card above the row of stations, centred on screen
-        var tw = Math.min(380, W - 24);
+        var tw = Math.min(520, W - 16);
         tip.style.width = tw + 'px'; th = tip.offsetHeight || 150;
         x = (W - tw) / 2;
         y = Math.min(...S.map(function (p) { return p.y; })) - r - 10 - th;
@@ -138,20 +143,20 @@
         tb = Math.max(tb, box.bottom - r.top);
       });
       var x0 = Math.max(tr + 80, W * 0.3), x1 = W - 40, free = x1 - x0;
-      if (free >= 460) {
+      if (free >= 560) {
         mode = 'row';
-        scale = Math.max(0.75, Math.min(1, free / 640));
-        var gap = free / 4.6, cy = H * 0.5, amp = Math.min(30, H * 0.11);
-        for (i = 0; i < 5; i++) S.push({ x: x0 + gap * (0.3 + i), y: cy + (i % 2 ? amp : -amp), up: !(i % 2) });
+        scale = Math.max(0.75, Math.min(1, free / 760));
+        var gap = free / 5.6, cy = H * 0.5, amp = Math.min(30, H * 0.11);
+        for (i = 0; i < 6; i++) S.push({ x: x0 + gap * (0.3 + i), y: cy + (i % 2 ? amp : -amp), up: !(i % 2) });
       } else {
         mode = 'band';                                  // narrow screens: a compact row along the bottom
         scale = Math.max(0.6, Math.min(0.8, W / 900));
-        var m = 34, g = (W - 2 * m) / 4;
-        // centred in the space between the banner text and the bottom edge, never lower than before
-        var by = Math.min(H - 52 * scale - 8, tb + (H - tb) * 0.5 + 4);
-        for (i = 0; i < 5; i++) S.push({ x: m + g * i, y: by + (i % 2 ? 8 : -8) * scale, up: false });
+        var m = 34, g = (W - 2 * m) / 5;
+        // in the lower part of the space between the banner text and the bottom edge, never lower than before
+        var by = Math.min(H - 52 * scale - 8, tb + (H - tb) * 0.66 + 4);
+        for (i = 0; i < 6; i++) S.push({ x: m + g * i, y: by + (i % 2 ? 8 : -8) * scale, up: false });
       }
-      for (i = 0; i < 4; i++) segs.push(measure(bezier(S[i], S[i + 1])));
+      for (i = 0; i < 5; i++) segs.push(measure(bezier(S[i], S[i + 1])));
       host.dataset.qmode = mode;
       var d = R0 * scale * 2 + 10;
       btns.forEach(function (b, k) { b.style.left = S[k].x + 'px'; b.style.top = S[k].y + 'px'; b.style.width = b.style.height = d + 'px'; });
@@ -172,26 +177,19 @@
       if (st.q.thT > 0) st.q.ph = 0;
     }
     function fire() {
+      var run = st.inf.run;
       st.src = 1;
       send(0, 'single', function () {
         st.q.thT = Math.PI / 2; st.q.ph = 0;                 // H|0> = |+>
         later(0.35, function () {
           send(1, 'single', function () {
-            st.ent.s = 'entangled'; st.ent.glow = 1;         // CNOT -> |Phi+>
-            later(0.6, function () { st.q.thT = 0; });       // the qubit has moved on; next photon starts in |0>
-            later(0.4, function () {
+            st.ent.s = 'entangled'; st.ent.glow = 1;         // CNOT; phi is the input
+            later(0.6, function () { st.q.thT = 0; });       // the qubits have moved on; the next run starts in |0>
+            later(0.8, function () {
               send(2, 'pair', function () {
-                var b = Math.random() < 0.5 ? 0 : 1;          // Born rule, p = 1/2 each
-                st.ent.s = 'measured'; st.ent.out = b;
-                st.meas.out = b; st.meas.flash = 1; st.meas.n++;
-                st.meas.key = (st.meas.key + b).slice(-8);
-                later(0.35, function () {
-                  send(3, 'single', function () {
-                    var p0 = Math.pow(Math.cos(st.sen.phi / 2), 2);
-                    var o = Math.random() < p0 ? 0 : 1;
-                    st.sen.out = o; st.sen.flash = 1; o ? st.sen.n1++ : st.sen.n0++;
-                    later(0.8, function () { if (st.ent.s === 'measured') st.ent.s = 'idle'; });
-                  });
+                st.ent.s = 'idle'; st.int.glow = 1;           // CNOT, then H: the branches interfere
+                later(0.5, function () {
+                  send(3, 'single', function () { shoot(run); });
                 });
               });
             });
@@ -199,16 +197,43 @@
         });
       });
     }
+    function shoot(run) { // SHOTS runs of the circuit, each an independent Born-rule outcome
+      if (run !== st.inf.run) return;                         // these qubits carried an earlier input
+      var p0 = Math.pow(Math.cos(phase() / 2), 2), n = [0, 0], k, b;
+      for (k = 0; k < SHOTS; k++) { b = Math.random() < p0 ? 0 : 1; n[b]++; st.meas.bits = (st.meas.bits + b).slice(-8); }
+      st.meas.out = b; st.meas.flash = 1;
+      later(0.35, function () {
+        send(4, 'bits', function () {
+          if (run !== st.inf.run) return;
+          st.inf.n0 += n[0]; st.inf.n1 += n[1]; st.inf.flash = 1;
+        });
+      });
+    }
+    function phase() { return INPUTS[st.inf.run % INPUTS.length]; }
+    function newInput() { st.inf.run++; st.inf.n0 = st.inf.n1 = 0; st.meas.out = null; st.meas.bits = ''; }
+    function predicted() { // '0', '1', or '?' while the counts cannot separate them (about 95% confidence)
+      var N = st.inf.n0 + st.inf.n1, d = N ? st.inf.n0 / N - 0.5 : 0;
+      return N && Math.abs(d) > 1 / Math.sqrt(N) ? (d > 0 ? '0' : '1') : '?';
+    }
     function act(i) {
-      if (i === 0 || i === 2) fire();
+      if (reduce) { // no motion: show the result at once
+        if (i === 3) { newInput(); st.int.phi = phase(); }
+        if (i === 1) { hadamard(); st.q.th = st.q.thT; }
+        else if (i < 5) {
+          var c = Math.pow(Math.cos(phase() / 2), 2);
+          for (var k = 0; k < SHOTS; k++) { st.meas.out = Math.random() < c ? 0 : 1; st.meas.bits = (st.meas.bits + st.meas.out).slice(-8); st.meas.out ? st.inf.n1++ : st.inf.n0++; }
+        }
+        draw(); return;
+      }
+      if (i === 3) newInput();
+      if (i === 0 || i >= 2 && i <= 4) fire();
       if (i === 1) hadamard();
-      if (reduce) { step(0.016); draw(); }
     }
 
     function step(dt) {
       clock += dt;
       nextAuto -= dt;
-      if (nextAuto <= 0) { nextAuto = 4.4; fire(); }
+      if (nextAuto <= 0) { nextAuto = 4.4; if (st.inf.n0 + st.inf.n1 >= 10 * SHOTS) newInput(); fire(); }
       for (var k = events.length - 1; k >= 0; k--) if (events[k].t <= clock) { var e = events.splice(k, 1)[0]; e.fn(); }
       for (k = photons.length - 1; k >= 0; k--) {
         var p = photons[k]; p.f += dt / p.dur;
@@ -220,12 +245,9 @@
       st.src *= Math.pow(0.05, dt);
       st.ent.glow *= Math.pow(0.4, dt);
       st.meas.flash *= Math.pow(0.15, dt);
-      st.sen.flash *= Math.pow(0.15, dt);
-      // the field: ambient drift, plus the visitor's pointer near the sensor
-      var s5 = S[4], field = 0;
-      if (P.on && s5) field = Math.exp(-Math.hypot(P.x - s5.x, P.y - s5.y) / 230);
-      var target = 0.45 + 0.2 * Math.sin(clock * 0.35) + field * 2.4;
-      st.sen.phi += (target - st.sen.phi) * Math.min(1, dt * 3);
+      st.int.glow *= Math.pow(0.25, dt);
+      st.inf.flash *= Math.pow(0.15, dt);
+      st.int.phi += (phase() - st.int.phi) * Math.min(1, dt * 3);
     }
     // ------------------------------------------------------------ drawing
     function rgba(c, a) { return 'rgba(' + c + ',' + a.toFixed(3) + ')'; }
@@ -275,6 +297,11 @@
       ctx.fillStyle = gg; circle(c.x + nx * off, c.y + ny * off, 12); ctx.fill();
     }
 
+    function bits(seg, f) { // classical bits: digits, no wave
+      ctx.font = '600 11px ui-monospace, Menlo, monospace'; ctx.textAlign = 'center'; ctx.fillStyle = rgba(PALE, 0.9);
+      for (var k = 0; k < 3; k++) { var c = at(seg, f - k * 11 / segs[seg].len); ctx.fillText(st.meas.bits.charAt(7 - k) || '', c.x, c.y + 4); }
+    }
+
     function draw() {
       ctx.clearRect(0, 0, W, H);
       var i, r = R0 * scale;
@@ -285,18 +312,23 @@
         for (var k = 1; k < pts.length; k++) ctx.lineTo(pts[k].x, pts[k].y);
         ctx.strokeStyle = rgba(PALE, 0.2); ctx.lineWidth = 1.2; ctx.setLineDash([2, 5]); ctx.stroke(); ctx.setLineDash([]);
       }
-      // the visitor's field around the pointer (for the sensor)
-      if (P.on && S[4] && Math.hypot(P.x - S[4].x, P.y - S[4].y) < 320) {
-        for (i = 1; i <= 3; i++) {
-          var rr = 18 * i + (clock * 14 % 18);
-          circle(P.x, P.y, rr); ctx.strokeStyle = rgba(VIO, 0.22 * (1 - rr / 72)); ctx.lineWidth = 1; ctx.stroke();
-        }
-        ctx.font = 'italic 600 11px "Times New Roman", serif'; ctx.textAlign = 'center'; ctx.fillStyle = rgba(VIO, 0.75); ctx.fillText('B', P.x + 12, P.y - 10);
+      // back from entanglement to superposition: the repeated layers of a real circuit
+      if (mode === 'row') {
+        var a = S[2], b2 = S[1], ax = a.x + r * 0.35, ay = a.y + r + 5, bx = b2.x + r + 7, by = b2.y + r * 0.45, cxx = a.x + r * 0.2, cyy = by + 6;
+        ctx.beginPath(); ctx.moveTo(ax, ay); ctx.quadraticCurveTo(cxx, cyy, bx, by);
+        ctx.strokeStyle = rgba(VIO, 0.75); ctx.lineWidth = 1.3; ctx.stroke();
+        var an = Math.atan2(by - cyy, bx - cxx);
+        ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(bx - 7 * Math.cos(an - 0.45), by - 7 * Math.sin(an - 0.45));
+        ctx.moveTo(bx, by); ctx.lineTo(bx - 7 * Math.cos(an + 0.45), by - 7 * Math.sin(an + 0.45)); ctx.stroke();
+        ctx.font = 'italic 600 13px "Times New Roman", serif'; ctx.textAlign = 'left'; ctx.fillStyle = rgba(VIO, 0.95);
+        ctx.fillText('× L', ax + 1, by + 4);
       }
       // photons in flight
       for (i = 0; i < photons.length; i++) {
         var p = photons[i];
-        if (p.kind === 'pair') { packet(p.seg, p.f, -4, 0.95); packet(p.seg, p.f, 4, 0.7); } else packet(p.seg, p.f, 0, 0.95);
+        if (p.kind === 'pair') { packet(p.seg, p.f, -4, 0.95); packet(p.seg, p.f, 4, 0.7); }
+        else if (p.kind === 'bits') bits(p.seg, p.f);
+        else packet(p.seg, p.f, 0, 0.95);
       }
 
       // 1 qubit source
@@ -334,31 +366,13 @@
           bloch(cx, s.y, br, null, 0, 0.8);
         });
       } else {
-        var th = st.ent.s === 'measured' && st.ent.out ? Math.PI : 0;
-        bloch(s.x - dx, s.y, br, th, 0, 0.9); bloch(s.x + dx, s.y, br, th, 0, 0.9);
+        bloch(s.x - dx, s.y, br, 0, 0, 0.9); bloch(s.x + dx, s.y, br, 0, 0, 0.9);
       }
-      label(2, st.ent.s === 'entangled' ? '|Φ⁺⟩ = (|00⟩+|11⟩)/√2' : (st.ent.s === 'measured' ? '|' + st.ent.out + st.ent.out + '⟩' : '|00⟩  →  CNOT'));
+      label(2, st.ent.s === 'entangled' ? '(|00⟩ + eⁱᵠ|11⟩)/√2' : '|+⟩|0⟩  →  CNOT');
 
-      // 4 measurement: detectors A and B always agree
+      // 4 interference: fringe P(0) = cos^2(phi/2), with the current input's phase marked
       s = S[3];
-      station(3, st.meas.flash);
-      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.font = '600 ' + Math.round(14 * scale + 2) + 'px "Exo 2", system-ui, sans-serif';
-      [-1, 1].forEach(function (sg) {
-        var cx = s.x + sg * r * 0.42;
-        ctx.beginPath(); ctx.arc(cx, s.y, r * 0.3, 0, TAU);
-        ctx.fillStyle = rgba(GOLD, 0.12 + 0.5 * st.meas.flash); ctx.fill();
-        ctx.fillStyle = rgba(PALE, 0.55 + 0.45 * st.meas.flash);
-        ctx.fillText(st.meas.out === null ? '?' : String(st.meas.out), cx, s.y + 1);
-      });
-      ctx.font = '500 9px "Exo 2", system-ui, sans-serif'; ctx.fillStyle = rgba(GOLD, 0.7);
-      ctx.fillText('A', s.x - r * 0.42, s.y - r * 0.55); ctx.fillText('B', s.x + r * 0.42, s.y - r * 0.55);
-      ctx.textBaseline = 'alphabetic';
-      label(3, st.meas.key ? 'key A = B: ' + st.meas.key : 'P(0) = P(1) = ½');
-
-      // 5 sensing: interference fringe P0 = cos^2(phi/2) with the current phase
-      s = S[4];
-      station(4, st.sen.flash);
+      station(3, st.int.glow);
       var w = r * 1.3, hgt = r * 0.8, x0 = s.x - w / 2, y0 = s.y + hgt / 2;
       ctx.beginPath();
       for (i = 0; i <= 40; i++) {
@@ -366,11 +380,35 @@
         i ? ctx.lineTo(x0 + w * i / 40, yy) : ctx.moveTo(x0, yy);
       }
       ctx.strokeStyle = rgba(PALE, 0.6); ctx.lineWidth = 1.2; ctx.stroke();
-      var phi = ((st.sen.phi % TAU) + TAU) % TAU, mx = x0 + w * phi / TAU, my = y0 - hgt * Math.pow(Math.cos(phi / 2), 2);
+      var phi = st.int.phi, c0 = Math.pow(Math.cos(phi / 2), 2), mx = x0 + w * phi / TAU, my = y0 - hgt * c0;
       ctx.beginPath(); ctx.moveTo(mx, y0); ctx.lineTo(mx, my); ctx.strokeStyle = rgba(GOLD, 0.5); ctx.stroke();
-      circle(mx, my, 3 * scale + 0.8 + 2 * st.sen.flash); ctx.fillStyle = rgba(GOLD, 0.85 + 0.15 * st.sen.flash); ctx.fill();
-      var n = st.sen.n0 + st.sen.n1;
-      label(4, 'φ = ' + phi.toFixed(2) + '   P₀ = ' + Math.pow(Math.cos(phi / 2), 2).toFixed(2) + (n ? '   (' + st.sen.n0 + '/' + n + ')' : ''));
+      circle(mx, my, 3 * scale + 0.8 + 2 * st.int.glow); ctx.fillStyle = rgba(GOLD, 0.95); ctx.fill();
+      label(3, 'φ = ' + phi.toFixed(2) + '   P(0) = ' + c0.toFixed(2));
+
+      // 5 measurement: a meter whose needle falls to 0 or 1
+      s = S[4];
+      station(4, st.meas.flash);
+      var mr = r * 0.62, my0 = s.y + r * 0.12, na = st.meas.out === null ? 0 : (st.meas.out ? 0.75 : -0.75);
+      ctx.beginPath(); ctx.arc(s.x, my0, mr, Math.PI * 1.08, Math.PI * 1.92); ctx.strokeStyle = rgba(PALE, 0.7); ctx.lineWidth = 1.4; ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(s.x, my0); ctx.lineTo(s.x + mr * 0.9 * Math.sin(na), my0 - mr * 0.9 * Math.cos(na));
+      ctx.strokeStyle = rgba(GOLD, 0.75 + 0.25 * st.meas.flash); ctx.lineWidth = 1.8; ctx.stroke();
+      ctx.textAlign = 'center'; ctx.font = '600 ' + Math.round(11 * scale + 2) + 'px "Exo 2", system-ui, sans-serif';
+      ctx.fillStyle = rgba(PALE, 0.6 + 0.4 * st.meas.flash);
+      ctx.fillText(st.meas.out === null ? '?' : String(st.meas.out), s.x, s.y + r * 0.68);
+      label(4, st.meas.bits ? '…' + st.meas.bits : '0 / 1');
+
+      // 6 inference: share of 0s and 1s so far; the dashed line is one half
+      s = S[5];
+      station(5, st.inf.flash);
+      var N = st.inf.n0 + st.inf.n1, y = predicted(), bh = r * 0.95, bw = r * 0.34, b0 = s.y + r * 0.42;
+      [st.inf.n0, st.inf.n1].forEach(function (n, k) {
+        var h = N ? bh * n / N : 1, cx = s.x + (k ? 1 : -1) * r * 0.32;
+        ctx.fillStyle = y === String(k) ? rgba(GOLD, 0.95) : rgba(PALE, 0.4); ctx.fillRect(cx - bw / 2, b0 - h, bw, h);
+        ctx.font = '500 ' + Math.round(6 * scale + 3) + 'px "Exo 2", system-ui, sans-serif'; ctx.fillStyle = rgba(PALE, 0.8); ctx.fillText(k, cx, b0 + r * 0.32);
+      });
+      ctx.beginPath(); ctx.moveTo(s.x - r * 0.62, b0 - bh / 2); ctx.lineTo(s.x + r * 0.62, b0 - bh / 2);
+      ctx.setLineDash([2, 3]); ctx.strokeStyle = rgba(PALE, 0.6); ctx.lineWidth = 1; ctx.stroke(); ctx.setLineDash([]);
+      label(5, (N ? 'n₀/N = ' + st.inf.n0 + '/' + N + '   ' : '') + 'ŷ = ' + y);
     }
 
     // ------------------------------------------------------------ loop and input
@@ -384,13 +422,9 @@
     function stop() { running = false; }
     function still() { // a representative frame for reduced motion
       st.q.th = st.q.thT = Math.PI / 2; st.q.ph = 0.6; st.ent.s = 'entangled';
-      st.meas.out = 1; st.meas.key = '10110'; st.sen.phi = 1.1; draw();
+      st.meas.out = 0; st.meas.bits = '00100000'; st.inf.n0 = 85; st.inf.n1 = 15; draw();
     }
 
-    host.addEventListener('pointermove', function (e) {
-      var r = host.getBoundingClientRect(); P.x = e.clientX - r.left; P.y = e.clientY - r.top; P.on = true;
-    });
-    host.addEventListener('pointerleave', function () { P.on = false; });
     host.addEventListener('click', function (e) {
       if (e.target.closest('a,button,input')) return;
       fire(); if (hint) hint.classList.add('gone');

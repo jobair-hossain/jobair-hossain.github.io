@@ -384,7 +384,7 @@
  "@lab": [
   [
    "El cúbit",
-   "La unidad básica de la información cuántica: una combinación de |0⟩ y |1⟩ con |α|² + |β|² = 1. Fotones, iones y circuitos superconductores pueden ser cúbits; aquí cada uno comienza en |0⟩ y viaja como fotón (un «cúbit volador»).",
+   "La unidad básica de la información cuántica: una combinación de |0⟩ y |1⟩ con |α|² + |β|² = 1. Fotones, iones y circuitos superconductores pueden ser cúbits. Cada ejecución empieza aquí: los cúbits se reinician en |0⟩ y la entrada clásica se carga en el circuito como una fase φ.",
    "Haga clic para enviar un cúbit."
   ],
   [
@@ -394,18 +394,23 @@
   ],
   [
    "Entrelazamiento",
-   "Una puerta CNOT une dos cúbits en un estado de Bell. Ninguno tiene un estado propio, por eso aquí se ven difusos, pero sus resultados están perfectamente correlacionados.",
+   "Una puerta CNOT une dos cúbits en un estado de Bell. Ninguno tiene un estado propio, por eso aquí se ven difusos, pero sus resultados están perfectamente correlacionados. Los circuitos cuánticos reales repiten la superposición y el entrelazamiento en muchas capas.",
    "Haga clic para enviar un nuevo par."
   ],
   [
-   "Medición",
-   "La medición convierte el par en un bit aleatorio (regla de Born), y ambos lados siempre coinciden. Esa aleatoriedad compartida es una clave secreta: la idea de la QKD basada en entrelazamiento.",
-   "Observe cómo ambas claves crecen idénticas."
+   "Interferencia",
+   "El circuito vuelve a unir las dos ramas, |00⟩ y |11⟩. Según la fase φ, sus amplitudes se suman para una respuesta y se cancelan para la otra. Los algoritmos cuánticos se diseñan para que las respuestas correctas se refuercen.",
+   "Haga clic para cargar una nueva entrada (un nuevo φ)."
   ],
   [
-   "Detección",
-   "Un sensor cuántico convierte un campo diminuto en un desfase φ, que cambia la señal de interferencia. Medir muchos fotones permite estimar el campo.",
-   "Acerque el puntero: su puntero es el campo magnético."
+   "Medición",
+   "La medición colapsa el estado cuántico en bits ordinarios, 0 o 1, con probabilidades dadas por la regla de Born. Una ejecución da un único resultado aleatorio, por eso el circuito se repite; cada pulso representa aquí 20 ejecuciones («shots»).",
+   "Haga clic para realizar 20 ejecuciones más."
+  ],
+  [
+   "Inferencia",
+   "Un ordenador clásico convierte los recuentos en una respuesta. La proporción de ceros estima P(0) y el resultado más frecuente es la etiqueta predicha ŷ. Con más ejecuciones, la respuesta es más segura; «?» significa que aún no se puede decidir.",
+   "Observe cómo se estabiliza la predicción al sumar ejecuciones."
   ]
  ]
 }

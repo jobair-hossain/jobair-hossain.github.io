@@ -384,7 +384,7 @@
  "@lab": [
   [
    "Le qubit",
-   "L’unité de base de l’information quantique : un mélange de |0⟩ et |1⟩ avec |α|² + |β|² = 1. Photons, ions et circuits supraconducteurs peuvent être des qubits ; ici, chacun part de |0⟩ et voyage sous forme de photon (un « qubit volant »).",
+   "L’unité de base de l’information quantique : un mélange de |0⟩ et |1⟩ avec |α|² + |β|² = 1. Photons, ions et circuits supraconducteurs peuvent être des qubits. Chaque exécution commence ici : les qubits sont remis à |0⟩ et l’entrée classique est chargée dans le circuit sous forme de phase φ.",
    "Cliquez pour envoyer un qubit."
   ],
   [
@@ -394,18 +394,23 @@
   ],
   [
    "Intrication",
-   "Une porte CNOT lie deux qubits dans un état de Bell. Aucun n’a d’état propre, d’où leur aspect flou ici, mais leurs résultats sont parfaitement corrélés.",
+   "Une porte CNOT lie deux qubits dans un état de Bell. Aucun n’a d’état propre, d’où leur aspect flou ici, mais leurs résultats sont parfaitement corrélés. Les circuits quantiques réels répètent superposition et intrication sur de nombreuses couches.",
    "Cliquez pour envoyer une nouvelle paire."
   ],
   [
-   "Mesure",
-   "La mesure transforme la paire en un bit aléatoire (règle de Born), et les deux côtés concordent toujours. Cet aléa partagé est une clé secrète : c’est l’idée de la QKD fondée sur l’intrication.",
-   "Regardez les deux clés croître à l’identique."
+   "Interférence",
+   "Le circuit réunit les deux branches, |00⟩ et |11⟩. Selon la phase φ, leurs amplitudes s’additionnent pour une réponse et s’annulent pour l’autre. Les algorithmes quantiques sont conçus pour que les bonnes réponses se renforcent.",
+   "Cliquez pour charger une nouvelle entrée (un nouveau φ)."
   ],
   [
-   "Détection",
-   "Un capteur quantique transforme un champ minuscule en un déphasage φ, qui modifie le signal d’interférence. Mesurer de nombreux photons permet d’estimer le champ.",
-   "Approchez votre pointeur : il est le champ magnétique."
+   "Mesure",
+   "La mesure réduit l’état quantique à des bits ordinaires, 0 ou 1, avec des probabilités données par la règle de Born. Une exécution donne un seul résultat aléatoire ; on répète donc le circuit, et chaque impulsion représente ici 20 exécutions (« shots »).",
+   "Cliquez pour lancer 20 exécutions de plus."
+  ],
+  [
+   "Inférence",
+   "Un ordinateur classique transforme les comptages en réponse. La part de 0 estime P(0), et le résultat le plus fréquent devient l’étiquette prédite ŷ. Plus il y a d’exécutions, plus la réponse est sûre ; « ? » signifie qu’il est encore trop tôt pour trancher.",
+   "Regardez la prédiction se stabiliser au fil des exécutions."
   ]
  ]
 }
