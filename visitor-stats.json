@@ -1,0 +1,22 @@
+{
+ "updated": "2027-01-02T10:57:23Z",
+ "countries": {
+  "US": 6,
+  "SG": 3,
+  "CN": 2,
+  "DE": 1
+ },
+ "states": {
+  "AR": 3,
+  "CA": 1,
+  "LA": 1,
+  "VA": 1
+ },
+ "continents": {
+  "NA": 6,
+  "AS": 5,
+  "EU": 1
+ },
+ "visitors": 13,
+ "pageviews": 32
+}
